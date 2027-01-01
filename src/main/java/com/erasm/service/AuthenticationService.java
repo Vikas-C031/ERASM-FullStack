@@ -101,7 +101,7 @@ public class AuthenticationService {
 
         auditLogService.recordAction(userDetails.getUser().getEmployee(), AuditAction.LOGIN,
                 "User", userDetails.getUser().getId(), "Signed in");
-        logger.debug("User signed in successfully.");
+        logger.info("User signed in successfully.");
         return response;
     }
 
