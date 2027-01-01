@@ -25,19 +25,21 @@ These local reads used small or empty employee histories.
 
 ## Synchronized load test
 
-Each run used 1,000 distinct employees with one HTTP keep-alive agent each on loopback. After warming the connections, the driver dispatched each burst in 7–12 ms and waited for all responses before the next burst. Each user read their profile, skills, assignments and timesheets in rotation, saved a workday and checked its presence. Both runs completed 7,000 measured requests each with zero errors. Times below are milliseconds from the burst start.
+The release JAR ran on JDK 25 and MySQL 9.7. The driver warmed 1,000 HTTP connections and dispatched each release burst in 7–13 ms. Each employee logged in, read their profile, skills, assignments and timesheets in rotation, saved a workday and verified it. Both configurations completed 7,000 measured requests each without errors. Times are milliseconds from burst start.
 
-| Burst | Baseline p95 | Updated median | Updated p95 | Updated maximum |
+| Burst | Platform threads p95 | Virtual threads median | Virtual threads p95 | Virtual threads maximum |
 |---|---:|---:|---:|---:|
-| Login | 11992 | 6278 | 11467 | 11992 |
-| Mixed reads 1 | 464 | 325 | 426 | 427 |
-| Mixed reads 2 | 308 | 172 | 322 | 323 |
-| Mixed reads 3 | 290 | 377 | 383 | 383 |
-| Mixed reads 4 | 286 | 169 | 277 | 285 |
-| Timesheet writes | 354 | 371 | 378 | 378 |
-| Verify saved entries | 311 | 251 | 320 | 327 |
+| Login | 10485 | 6134 | 11489 | 12014 |
+| Mixed reads 1 | 365 | 325 | 436 | 449 |
+| Mixed reads 2 | 381 | 238 | 355 | 366 |
+| Mixed reads 3 | 258 | 221 | 328 | 338 |
+| Mixed reads 4 | 230 | 250 | 361 | 434 |
+| Timesheet writes | 347 | 239 | 313 | 321 |
+| Verify saved entries | 198 | 216 | 291 | 296 |
 
-The updated build reuses the JWT parser, limits concurrent login checks to the JVM processor count and removes redundant informational login logging. BCrypt strength and database auditing are unchanged. Some read and write percentiles rose between runs. This single comparison cannot establish a repeatable speedup. Login exceeds the two-second goal under a synchronized burst. Provision additional CPU and retest before claiming that target. These results cover short API bursts with small histories, excluding sustained traffic, dashboards and browser rendering.
+A separate signed-in client requested its profile during the burst with 300 ms between responses and the next request. With platform threads it completed six probes and waited up to 8,892 ms. With virtual threads it completed 32 probes and waited at most 279 ms. The server emitted 1,001 successful login messages at INFO, including the probe account, without user details.
+
+Virtual threads kept existing sessions responsive in this comparison. They did not accelerate password verification. Login p95 increased by about one second in this pair of runs. The two-second target remains unmet for simultaneous password logins. The machine completed roughly 83 logins per second over the burst. Completing 1,000 in two seconds requires at least 500 per second. Retest on higher CPU capacity with the same BCrypt settings. These short local bursts exclude sustained traffic, large histories, dashboard load and browser rendering.
 
 ### Repeat with disposable data only
 
