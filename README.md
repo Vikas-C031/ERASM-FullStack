@@ -8,7 +8,7 @@ Spring Boot 3.5 serves the web application and REST API on one port. MySQL store
 
 ## Start locally
 
-Use JDK 17 and a running MySQL 8+ server. From the unpacked ERASM directory run the following in a private terminal for a fresh installation. The SQL file creates erasm_db, its tables and five roles. For an existing installation back up the database first and skip the SQL import. Hibernate updates the schema at startup, so the database user needs schema modification permissions.
+Use JDK 21 or newer for virtual threads (tested with JDK 25). Java 17 falls back to platform threads. Use a running MySQL 8+ server. From the ERASM-FullStack directory run the following in a private terminal for a fresh installation. The SQL file creates erasm_db, its tables and five roles. For an existing installation back up the database first and skip the SQL import. Hibernate updates the schema at startup, so the database user needs schema modification permissions.
 
 ```sh
 mysql -u root -p < sql/erasm.sql

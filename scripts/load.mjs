@@ -11,12 +11,12 @@ const clients = Array.from({length:n}, () => new http.Agent({keepAlive:true,maxS
 const password = randomBytes(20).toString('hex')
 const prefix = 'qa'+randomBytes(4).toString('hex')
 const phone = String(700000+Math.floor(Math.random()*200000))
-function request(i,path,data,token) {
+function request(i,path,data,token,agent=clients[i]) {
   return new Promise((resolve,reject)=>{
     const body = data ? JSON.stringify(data) : ''
     const headers = token ? {Authorization:'Bearer '+token} : {}
     if(data) Object.assign(headers,{'Content-Type':'application/json','Content-Length':Buffer.byteLength(body)})
-    const req=http.request({host:'127.0.0.1',port:18124,agent:clients[i],path,method:data?'POST':'GET',headers},res=>{
+    const req=http.request({host:'127.0.0.1',port:18124,agent,path,method:data?'POST':'GET',headers},res=>{
       let text=''
       res.on('data',chunk=>text+=chunk)
       res.on('error',reject)
@@ -50,8 +50,31 @@ insert into users(created_at,email,enabled,password,username,employee_id)
 select now(),e.email,1,u.password,e.employee_code,e.employee_id from employees e join users u on u.username='${prefix}' where e.employee_code like '${prefix}%';`
   execFileSync('mysql',['--no-defaults','-uroot','-S',socket,'erasm_qa_load'],{input:sql})
   for(let i=0;i<n;i+=50)await Promise.all(clients.slice(i,i+50).map((_,j)=>request(i+j,'/auth/setup')))
+  // A separate, already authenticated client measures responsiveness during the login burst.
+  const probeAgent = new http.Agent({keepAlive:true,maxSockets:1})
+  const observer=await request(n,'/auth/login',{username:prefix,password},null,probeAgent)
+  const probes=[]
+  let running=true
+  const monitor=async()=>{
+    while(running){
+      await new Promise(resolve=>setTimeout(resolve,300))
+      if(!running)break
+      const start=performance.now()
+      await request(n,'/me',null,observer.token,probeAgent)
+      probes.push(Math.ceil(performance.now()-start))
+    }
+  }
   const sessions=[]
-  await burst('login',async i=>{sessions[i]=await request(i,'/auth/login',{username:prefix+i,password})})
+  const monitoring=monitor().catch(error=>error)
+  try {
+    await burst('login',async i=>{sessions[i]=await request(i,'/auth/login',{username:prefix+i,password})})
+  } finally {
+    running=false
+    const error=await monitoring
+    probeAgent.destroy()
+    if(error) throw error
+  }
+  console.log({profileProbes:probes.length,slowestMs:Math.max(...probes)})
   assert.equal(new Set(sessions.map(s=>s.employeeId)).size,n)
   const paths=['/me','/me/employee-skills','/me/allocations','/me/timesheets']
   for(let round=0;round<4;round++)await burst('mixed '+round,i=>request(i,paths[(i+round)%4],null,sessions[i].token))
