@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 430" fill="none">
+<defs>
+<pattern id="grid" width="104" height="52" patternUnits="userSpaceOnUse"><path d="M0 0L104 52M0 52L104 0" stroke="#8eb8a9" opacity=".28"/></pattern>
+<linearGradient id="top" x2="1" y2="1"><stop stop-color="#f4fff3"/><stop offset="1" stop-color="#9fe7ca"/></linearGradient>
+<linearGradient id="left"><stop stop-color="#5dc69e"/><stop offset="1" stop-color="#259775"/></linearGradient>
+<linearGradient id="right"><stop stop-color="#075548"/><stop offset="1" stop-color="#198568"/></linearGradient>
+<radialGradient id="ball" cx=".3" cy=".22" r=".79"><stop stop-color="#fff2a3"/><stop offset=".6" stop-color="#ffae4b"/><stop offset="1" stop-color="#e86d2f"/></radialGradient>
+<g id="tile" stroke="#e4fff0" stroke-linejoin="round">
+<path d="M0 -50L100 0 0 50 -100 0Z" fill="url(#top)"/>
+<path d="M-100 0L0 50V82L-100 32Z" fill="url(#left)"/>
+<path d="M100 0L0 50V82L100 32Z" fill="url(#right)"/>
+</g>
+<filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<path fill="url(#grid)" d="M0 208L330 43 660 208V300L400 430H260L0 300Z"/>
+<path d="M8 212L164 134 320 212 580 82M62 342L270 238 530 368M474 241L630 319" stroke="#168467" stroke-width="2" stroke-dasharray="5 5"/>
+<g fill="#128063"><circle cx="164" cy="134" r="5"/><circle cx="580" cy="82" r="5"/><circle cx="530" cy="368" r="5"/><circle cx="62" cy="342" r="5"/></g>
+<path d="M102 279L332 164 562 279 332 394Z" fill="#236652" opacity=".25" filter="url(#blur)"/>
+<use href="#tile" x="330" y="160"/>
+<use href="#tile" x="226" y="212"/><use href="#tile" x="434" y="212"/>
+<use href="#tile" x="330" y="264"/>
+<use href="#tile" x="330" y="232"/>
+<use href="#tile" x="226" y="156"/><use href="#tile" x="434" y="130"/>
+<path d="M226 161V46M434 120V36M330 230V124" stroke="#208569" stroke-dasharray="4 5"/>
+<use href="#tile" x="330" y="94"/>
+<ellipse cx="336" cy="94" rx="39" ry="11" fill="#115749" opacity=".48" filter="url(#blur)"/>
+<circle cx="330" cy="52" r="43" fill="url(#ball)"/>
+<g fill="#ffab48"><circle cx="226" cy="46" r="6"/><circle cx="434" cy="36" r="6"/></g>
+</svg>
